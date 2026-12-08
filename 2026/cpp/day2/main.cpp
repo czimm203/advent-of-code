@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <ios>
@@ -11,7 +12,7 @@ struct Counter {
     long process_distance(std::string instructions) {
         long answer = 0;
         for(const auto& ch : instructions) {
-            for(auto n = seq[pos + 1 % seq.size()]; n != ch; n = seq[++pos % seq.size()]) {
+            for(auto n = seq[(pos + 1) % seq.size()]; n != ch; n = seq[++pos % seq.size()]) {
                 answer += 1;
             }
         }
@@ -21,34 +22,16 @@ struct Counter {
 
 std::string maximize_order(std::string input) {
     static constexpr std::string seq = "roygbv";
-    
+
     auto res = input;
+    auto sort_fn = [](char lh, char rh) {
+        static constexpr std::string prio = "oygbvr";
+        auto il = prio.find(lh);
+        auto ir = prio.find(rh);
+        return il > ir;
+    };
+    std::sort(res.begin(), res.end(), sort_fn);
 
-    char swap = 'r';
-    for (auto i = 0; i < res.size(); i++) {
-        std::size_t idx;
-        for (auto j = 6; j > 0; j--) {
-            /* if (i == res.size() - 1) { */
-            /*     break; */
-            /* } */
-            auto target = seq[(seq.find(swap, i) + j) % seq.size()];
-            idx = res.find(target, i);
-            /* std::println("swap: {} target: {} idx: {}", swap, target, idx); */
-            if (idx != std::string::npos) {
-                break;
-            }
-        }
-        if (idx == std::string::npos) {
-            std::println("couldn't swap");
-            continue;
-        }
-
-        swap = res[i];
-        res[i] = res[idx];
-        res[idx] = swap;
-        swap = res[i];
-    }
-    
     return res;
 }
 
@@ -66,7 +49,7 @@ void part2(std::string input) {
     Counter counter{};
     auto dist = counter.process_distance(maxxed);
 
-    std::println("{} {}", dist, maxxed);
+    std::println("Part 2: {}", dist);
 }
 
 int main(int argc, char *argv[]) {
@@ -87,10 +70,10 @@ int main(int argc, char *argv[]) {
     std::string input(std::filesystem::file_size(path), '\0');
     input_stream.read(input.data(), static_cast<std::streamsize>(input.size()));
     std::string ws{" \r\n   \0"};
-    
+
     input.erase(input.find_last_not_of(ws) + 1);
     input.erase(0, input.find_first_not_of(ws));
-    
+
 
     part1(input);
     part2(input);
