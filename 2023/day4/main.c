@@ -41,7 +41,7 @@ Card parse_card(char* str) {
         darray_append(&card.winners, atoi(buf));
         buf = strtok(NULL, " ");
     }
-    /* free(buf); */
+    free(buf);
     return card;
 }
 
