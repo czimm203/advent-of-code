@@ -16,3 +16,6 @@ endif()
 add_executable(advent
     "${DAY_DIR}/main.cpp"
 )
+
+target_compile_options(advent PRIVATE -g)
+target_link_options(advent PRIVATE -g)
